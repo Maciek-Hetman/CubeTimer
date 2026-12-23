@@ -389,7 +389,7 @@ class AuthViewModel(
         val user = authManager.currentUser ?: return
         viewModelScope.launch {
             _formState.update { it.copy(isLoading = true) }
-            authManager.adoptGuestData(user.id)
+            authManager.importLocalData(user.id)
             _formState.update { it.copy(isLoading = false, successMessage = text(R.string.auth_msg_local_solves_imported)) }
         }
     }

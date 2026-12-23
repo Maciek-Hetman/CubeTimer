@@ -317,13 +317,12 @@ class AuthViewModelTest {
     }
 
     @Test
-    fun testAdoptGuestDataCallsAuthManager() = testScope.runTest {
+    fun testAdoptGuestDataImportsLocalData() = testScope.runTest {
         fakeAuthManager.currentUser = User(id = "u1", email = "test@example.com")
         viewModel.adoptGuestData()
         advanceUntilIdle()
 
-        assertEquals(1, fakeAuthManager.adoptGuestDataCallCount)
-        assertEquals("u1", fakeAuthManager.lastAdoptedUserId)
+        assertEquals(listOf("u1"), fakeAuthManager.importedUserIds)
     }
 
     @Test
@@ -473,8 +472,7 @@ class AuthViewModelTest {
         var requestPasswordResetCallCount = 0
         var resetPasswordCallCount = 0
         var logoutCallCount = 0
-        var adoptGuestDataCallCount = 0
-        var lastAdoptedUserId: String? = null
+        val importedUserIds = mutableListOf<String>()
 
         var loginResult: AuthResult<User> = AuthResult.Success(User(id = "u1", email = "u@test.com"))
         var registerResult: AuthResult<Unit> = AuthResult.Success(Unit)
@@ -526,9 +524,10 @@ class AuthViewModelTest {
             return logoutResult
         }
 
-        override suspend fun adoptGuestData(userId: String) {
-            adoptGuestDataCallCount++
-            lastAdoptedUserId = userId
+        override suspend fun adoptGuestData(userId: String) = Unit
+
+        override suspend fun importLocalData(userId: String) {
+            importedUserIds += userId
         }
     }
 }

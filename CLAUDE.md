@@ -79,8 +79,12 @@ editing both files); `HistoryViewModel` and `ConflictViewModel` come from `viewM
   is `invalid_credentials` (wrong current password on `PUT /v1/me/password`) is neither refreshed nor retried.
 - `data/auth` — `AuthManagerImpl` owns `AuthState` (Guest / Authenticated / Admin), `adoptGuestData` and
   `deleteAccount` (on success the user's rows are re-owned to `"guest"`; their outbox/conflicts/cursor are
-  dropped). `EncryptedTokenStorage` never falls back to plaintext: if Keystore is unusable it resets the file,
-  then keeps tokens in memory only. The device id lives in `cubetimer_device_prefs` (excluded from backup).
+  dropped). CubeSync lost its database, and every account, when it moved to a new server that numbers changes from
+  1,000,000,001: a user whose session is rejected and whose stored cursor is below that is re-owned to `"guest"` too
+  (`keepFormerServerData`), so the next sign-in uploads the data; accounts that were already signed out are only taken
+  over by "Import local solves" (`importLocalData`). `EncryptedTokenStorage` never falls back to plaintext: if
+  Keystore is unusable it resets the file, then keeps tokens in memory only. The device id lives in
+  `cubetimer_device_prefs` (excluded from backup).
   `changePassword` (`PUT /v1/me/password`) makes the server revoke **every** refresh token of the user, this
   device's included, so on success `AuthManagerImpl` immediately signs in again with the new password
   (`isNewLogin = false`: no guest adoption, no sync trigger); if that sign-in fails it ends as Guest like an
