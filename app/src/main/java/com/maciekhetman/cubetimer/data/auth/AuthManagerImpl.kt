@@ -141,6 +141,7 @@ class AuthManagerImpl(
             RefreshAttempt.Refreshed -> Unit
             RefreshAttempt.Rejected -> {
                 tokenStorage.clearAuthData()
+                if (cachedUser != null) keepFormerServerData(cachedUser.id)
                 _authState.value = AuthState.Guest
             }
             // Network error or transient server failure: keep the cached identity we already
@@ -440,8 +441,38 @@ class AuthManagerImpl(
     }
 
     override fun onSessionExpired() {
+        val userId = currentUser?.id
         tokenStorage.clearAuthData()
         _authState.value = AuthState.Guest
+        if (userId != null) authScope.launch { keepFormerServerData(userId) }
+    }
+
+    /**
+     * CubeSync lost its database, and every account with it, when it moved to a new server. If the
+     * user whose session was just rejected had one of those accounts, their solves stay visible as
+     * guest data, which the next sign-in uploads. Any other user gets them back by signing in again.
+     */
+    private suspend fun keepFormerServerData(userId: String) {
+        try {
+            database.withTransaction {
+                val cursor = database.syncMetadataDao().getMetadata(userId)?.cursor ?: 0L
+                if (cursor in FORMER_SERVER_CURSORS) moveFormerServerDataToGuest(userId)
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Signing out must complete. The data stays with the user, where importLocalData finds it.
+            Log.e(TAG, "Failed to keep the data of an account of the former server", e)
+        }
+    }
+
+    /** Keeps the sync metadata, whose cursor marks solves that are still being saved for [userId]. */
+    private suspend fun moveFormerServerDataToGuest(userId: String) {
+        val nowIso = CubeTypeConverters.nowIso()
+        database.solveDao().adoptGuestSolves(guestOwnerId = userId, targetOwnerId = "guest", updatedAt = nowIso)
+        database.sessionDao().adoptGuestSessions(guestOwnerId = userId, targetOwnerId = "guest", updatedAt = nowIso)
+        database.syncOutboxDao().clearOutbox(userId)
+        database.conflictDao().deleteForOwner(userId)
     }
 
     private suspend fun handleAuthSuccess(response: AuthResponse, isNewLogin: Boolean): User {
@@ -475,11 +506,26 @@ class AuthManagerImpl(
         }
     }
 
+    override suspend fun importLocalData(userId: String) {
+        withContext(ioDispatcher) {
+            database.withTransaction {
+                database.solveDao()
+                    .getOwnersWithCursorBetween(FORMER_SERVER_CURSORS.first, FORMER_SERVER_CURSORS.last)
+                    .filter { it != userId && it != "guest" }
+                    .forEach { moveFormerServerDataToGuest(it) }
+            }
+        }
+        adoptGuestData(userId)
+        syncTrigger?.invoke()
+    }
+
     override suspend fun adoptGuestData(userId: String) = withContext(ioDispatcher) {
         database.withTransaction {
             val solveDao = database.solveDao()
             val sessionDao = database.sessionDao()
             val outboxDao = database.syncOutboxDao()
+
+            solveDao.detachFromDeletedSessions("guest")
 
             val guestSolves = solveDao.getAllActiveSolvesForOwner("guest")
             val guestSessions = sessionDao.getAllActiveSessionsForOwner("guest")
@@ -522,5 +568,8 @@ class AuthManagerImpl(
     companion object {
         private const val TAG = "AuthManager"
         private val DEFINITIVE_REFRESH_STATUS_CODES = setOf(400, 401, 403, 409)
+
+        /** Sync cursors of the former server. The current one numbers changes from 1,000,000,001. */
+        private val FORMER_SERVER_CURSORS = 1L..1_000_000_000L
     }
 }

@@ -17,7 +17,7 @@ class AuthLinkTest {
     fun verifyEmailLinkCarriesItsToken() {
         assertEquals(
             AuthLink.VerifyEmail("abc123"),
-            parse("https://cubetimer.cc/verify-email?token=abc123")
+            parse("https://cubetimer.dev/verify-email?token=abc123")
         )
     }
 
@@ -25,7 +25,7 @@ class AuthLinkTest {
     fun resetPasswordLinkCarriesItsToken() {
         assertEquals(
             AuthLink.ResetPassword("abc123"),
-            parse("https://cubetimer.cc/reset-password?token=abc123")
+            parse("https://cubetimer.dev/reset-password?token=abc123")
         )
     }
 
@@ -34,11 +34,11 @@ class AuthLinkTest {
         // The server escapes the token with url.QueryEscape.
         assertEquals(
             AuthLink.VerifyEmail("a+b/c=="),
-            parse("https://cubetimer.cc/verify-email?token=a%2Bb%2Fc%3D%3D")
+            parse("https://cubetimer.dev/verify-email?token=a%2Bb%2Fc%3D%3D")
         )
         assertEquals(
             AuthLink.VerifyEmail("abc"),
-            parse("https://cubetimer.cc/verify-email?token=%20abc%20")
+            parse("https://cubetimer.dev/verify-email?token=%20abc%20")
         )
     }
 
@@ -46,28 +46,28 @@ class AuthLinkTest {
     fun hostAndSchemeAreMatchedCaseInsensitivelyAndATrailingSlashIsAccepted() {
         assertEquals(
             AuthLink.VerifyEmail("t"),
-            parse("HTTPS://CubeTimer.cc/verify-email/?token=t")
+            parse("HTTPS://CubeTimer.dev/verify-email/?token=t")
         )
     }
 
     @Test
     fun linksWithoutATokenAreIgnored() {
-        assertNull(parse("https://cubetimer.cc/verify-email"))
-        assertNull(parse("https://cubetimer.cc/verify-email?token="))
-        assertNull(parse("https://cubetimer.cc/reset-password?token=%20"))
-        assertNull(parse("https://cubetimer.cc/reset-password?code=abc"))
+        assertNull(parse("https://cubetimer.dev/verify-email"))
+        assertNull(parse("https://cubetimer.dev/verify-email?token="))
+        assertNull(parse("https://cubetimer.dev/reset-password?token=%20"))
+        assertNull(parse("https://cubetimer.dev/reset-password?code=abc"))
     }
 
     @Test
     fun otherHostsSchemesAndPathsAreIgnored() {
         assertNull(parse("https://evil.example/verify-email?token=t"))
-        assertNull(parse("https://cubetimer.cc.evil.example/verify-email?token=t"))
-        assertNull(parse("https://api.cubetimer.cc/verify-email?token=t"))
-        assertNull(parse("http://cubetimer.cc/verify-email?token=t"))
-        assertNull(parse("cubetimer://cubetimer.cc/verify-email?token=t"))
-        assertNull(parse("https://cubetimer.cc/login?token=t"))
-        assertNull(parse("https://cubetimer.cc/verify-email/extra?token=t"))
-        assertNull(parse("https://cubetimer.cc/?token=t"))
-        assertNull(parse("mailto:someone@cubetimer.cc?token=t"))
+        assertNull(parse("https://cubetimer.dev.evil.example/verify-email?token=t"))
+        assertNull(parse("https://api.cubetimer.dev/verify-email?token=t"))
+        assertNull(parse("http://cubetimer.dev/verify-email?token=t"))
+        assertNull(parse("cubetimer://cubetimer.dev/verify-email?token=t"))
+        assertNull(parse("https://cubetimer.dev/login?token=t"))
+        assertNull(parse("https://cubetimer.dev/verify-email/extra?token=t"))
+        assertNull(parse("https://cubetimer.dev/?token=t"))
+        assertNull(parse("mailto:someone@cubetimer.dev?token=t"))
     }
 }

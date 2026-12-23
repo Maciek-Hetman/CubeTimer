@@ -250,7 +250,7 @@ class CubeTimerApplication : Application(), Configuration.Provider {
     }
 
     companion object {
-        const val BASE_URL = "https://api.cubetimer.cc"
+        const val BASE_URL = "https://api.cubetimer.dev"
 
         @Volatile
         private var instance: CubeTimerApplication? = null

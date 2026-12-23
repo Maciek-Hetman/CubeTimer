@@ -120,4 +120,10 @@ interface AuthManager {
      * and enqueues sync outbox mutations.
      */
     suspend fun adoptGuestData(userId: String)
+
+    /**
+     * Like [adoptGuestData], but also takes over solves of accounts that were lost with the former
+     * CubeSync server. Only on the user's request: such an account may have been someone else's.
+     */
+    suspend fun importLocalData(userId: String) = adoptGuestData(userId)
 }

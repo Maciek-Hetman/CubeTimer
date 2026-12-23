@@ -79,7 +79,7 @@ class SettingsAboutSectionTest {
 
         composeTestRule.onNodeWithText("Website").performScrollTo().performClick()
 
-        assertEquals(listOf("https://cubetimer.cc/about"), openedUrls)
+        assertEquals(listOf("https://cubetimer.dev/about"), openedUrls)
     }
 
     @Test
@@ -88,7 +88,7 @@ class SettingsAboutSectionTest {
 
         composeTestRule.onNodeWithText("Privacy policy").performScrollTo().performClick()
 
-        assertEquals(listOf("https://cubetimer.cc/privacy"), openedUrls)
+        assertEquals(listOf("https://cubetimer.dev/privacy"), openedUrls)
     }
 
     @Test
@@ -97,7 +97,7 @@ class SettingsAboutSectionTest {
 
         composeTestRule.onNodeWithText("Delete account on the web").performScrollTo().performClick()
 
-        assertEquals(listOf("https://cubetimer.cc/account"), openedUrls)
+        assertEquals(listOf("https://cubetimer.dev/account"), openedUrls)
     }
 
     @Test

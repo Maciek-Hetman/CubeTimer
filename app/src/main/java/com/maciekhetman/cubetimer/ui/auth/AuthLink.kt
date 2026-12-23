@@ -14,7 +14,7 @@ sealed interface AuthLink {
 
     companion object {
         /** The web client's host. Keep in step with the intent filter in `AndroidManifest.xml`. */
-        const val HOST = "cubetimer.cc"
+        const val HOST = "cubetimer.dev"
 
         private const val VERIFY_EMAIL_PATH = "/verify-email"
         private const val RESET_PASSWORD_PATH = "/reset-password"

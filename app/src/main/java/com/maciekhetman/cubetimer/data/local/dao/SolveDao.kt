@@ -131,6 +131,25 @@ interface SolveDao {
 
     // --- Guest Adoption & Bulk Updates ---
 
+    /**
+     * Takes the owner's solves out of sessions that are deleted. Deleted sessions aren't uploaded
+     * when an account adopts the data, and the server refuses a solve whose session it doesn't have.
+     */
+    @Query("""
+        UPDATE solves SET session_id = NULL
+        WHERE owner_id = :ownerId AND deleted_at IS NULL
+          AND session_id IN (SELECT id FROM sessions WHERE deleted_at IS NOT NULL)
+    """)
+    suspend fun detachFromDeletedSessions(ownerId: String): Int
+
+    /** Owners with solves whose sync cursor lies in the given range. */
+    @Query("""
+        SELECT DISTINCT solves.owner_id FROM solves
+        JOIN sync_metadata ON sync_metadata.owner_id = solves.owner_id
+        WHERE solves.deleted_at IS NULL AND sync_metadata.cursor BETWEEN :minCursor AND :maxCursor
+    """)
+    suspend fun getOwnersWithCursorBetween(minCursor: Long, maxCursor: Long): List<String>
+
     @Query("""
         UPDATE solves
         SET owner_id = :targetOwnerId, version = 0, updated_at = :updatedAt
