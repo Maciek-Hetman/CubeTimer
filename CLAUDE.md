@@ -142,8 +142,8 @@ reached). Other failures are sticky until a sync succeeds. `SyncStatusDialog` ne
 owner; the app's `SyncStateManager` (`clearStaleSyncingFlags = true`) clears flags left by a process killed
 mid-sync, once per process start.
 The client pins `X-Sync-Protocol: 1`: v2 slims a conflict's `current` to an `{id, version, updated_at}` stub,
-which would leave keep-server with nothing to apply. `CubeTimerApplication.BASE_URL` is `https://api.cubetimer.cc`; the web client (CubeTimer-web, which emailed
-links open) lives at `https://cubetimer.cc`.
+which would leave keep-server with nothing to apply. `CubeTimerApplication.BASE_URL` is `https://api.cubetimer.dev`; the web client (CubeTimer-web, which emailed
+links open) lives at `https://cubetimer.dev`.
 
 ### Sessions
 Every solve belongs to a session. Automatic sessions are named `"${day} ${month} ${year} ${dayPart}"`
@@ -183,7 +183,7 @@ signed-in owners' session-less solves are left alone, as the server accepts them
   `/reset-password?token=…`). The app never asks for a pasted token: the `EMAIL_VERIFICATION` dialog points at
   the link and offers "Resend email" (a sign-in refused with `EmailNotVerified` lands there too), and
   `RESET_PASSWORD` is a "Check your email" notice. `MainActivity` also has an `autoVerify` https intent filter for
-  those two paths (`AuthLink` parses them): it only captures links once `cubetimer.cc/.well-known/assetlinks.json`
+  those two paths (`AuthLink` parses them): it only captures links once `cubetimer.dev/.well-known/assetlinks.json`
   lists the release signing certificate (not deployed yet; until then the browser/web client completes them). An
   opened link goes through `AuthViewModel.openEmailLink` to `VERIFY_EMAIL_LINK` / `RESET_PASSWORD_LINK`
   (`AuthLinkDialogs.kt`), which ask before acting (completing one signs the device in and adopts guest solves) and
@@ -192,7 +192,7 @@ signed-in owners' session-less solves are left alone, as the server accepts them
   (`BuildConfig.VERSION_NAME`), a "Release notes" row (`ReleaseNotesDialog`; add an entry plus en/pl strings
   in `strings_release_notes.xml` with every version bump), source code / issue tracker links, and
   `OpenSourceLicensesDialog`, whose component list is maintained by hand. Its Website / Privacy policy / "Delete account on the web" rows open
-  `cubetimer.cc/about`, `/privacy` and `/account` (constants at the top of `SettingsScreen.kt`).
+  `cubetimer.dev/about`, `/privacy` and `/account` (constants at the top of `SettingsScreen.kt`).
 - The top bar only carries the mode picker (plus screen-specific actions via `extraActions`); there is no
   session picker. Settings' bar has none (`CollapsingTopBar` without `currentMode`): nothing there depends on the
   mode, and "Default puzzle" (`setDefaultMode`, which also switches the current mode) would read as a second one.

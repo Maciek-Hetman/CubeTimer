@@ -120,7 +120,7 @@ const val ISSUES_URL = "$SOURCE_CODE_URL/issues"
 const val LICENSE_URL = "$SOURCE_CODE_URL/blob/main/LICENSE"
 
 /** The web client (CubeTimer-web); its pages below are what the About section links to. */
-const val WEBSITE_URL = "https://cubetimer.cc"
+const val WEBSITE_URL = "https://cubetimer.dev"
 const val ABOUT_URL = "$WEBSITE_URL/about"
 const val PRIVACY_POLICY_URL = "$WEBSITE_URL/privacy"
 
